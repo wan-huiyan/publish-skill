@@ -157,6 +157,15 @@ describe("check_repo.py: versions", () => {
     assert.equal(r.checkNamed("release against manifest").status, "FAIL", r.text);
   });
 
+  it("reads the history from CHANGELOG.md when the README has none", () => {
+    const dir = fixture("changelog", { version: "1.0.0" });
+    writeFileSync(join(dir, "README.md"), "# demo\n");
+    writeFileSync(join(dir, "CHANGELOG.md"), "# Changelog\n\n## 1.0.0\n\nFirst release.\n\n## 0.9.0\n");
+    const r = check(dir, only);
+    assert.equal(r.checkNamed("CHANGELOG version history").status, "PASS", r.text);
+    assert.equal(r.checkNamed("release against CHANGELOG").status, "PASS", r.text);
+  });
+
   it("passes when fields, README history and release agree", () => {
     const r = check(fixture("in-step"), only);
     assert.equal(r.report.counts.FAIL, 0, r.text);

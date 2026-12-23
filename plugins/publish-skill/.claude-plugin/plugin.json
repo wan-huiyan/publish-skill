@@ -1,7 +1,7 @@
 {
   "name": "publish-skill",
-  "version": "2.6.0",
-  "description": "Publish Claude Code skills to GitHub and awesome-claude-skills lists with hard-won lessons encoded",
+  "version": "2.7.0",
+  "description": "Publish a Claude Code skill to GitHub and check that every README install line loads it",
   "author": {
     "name": "wan-huiyan",
     "url": "https://github.com/wan-huiyan"

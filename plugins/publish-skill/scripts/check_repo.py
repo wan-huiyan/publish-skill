@@ -564,7 +564,7 @@ def history_versions(readme):
     found, level = [], None
     for line in readme.splitlines():
         heading = re.match(r"(#{1,6})\s+(.*)", line)
-        if heading:
+        if heading and not (level and re.match(r"[\[`v]*\d+\.\d+", heading.group(2))):
             if re.search(r"version history|changelog|release notes|^history", heading.group(2), re.I):
                 level = len(heading.group(1))
                 continue
@@ -662,14 +662,18 @@ def check_versions(repo, slug, release=None, claude=None):
 
     readme_path = repo / "README.md"
     readme = readme_path.read_text(encoding="utf-8", errors="replace") if readme_path.is_file() else ""
-    history = history_versions(readme)
+    history, history_file = history_versions(readme), "README"
+    if not history and (repo / "CHANGELOG.md").is_file():
+        log = (repo / "CHANGELOG.md").read_text(encoding="utf-8", errors="replace")
+        # A changelog's own title counts as the heading, so look at its version headings too.
+        history, history_file = history_versions("## Changelog\n" + re.sub(r"(?m)^#\s.*$", "", log)), "CHANGELOG"
     current = None
     if len(plugins) == 1 and plugins[0]["fields"]:
         fields = plugins[0]["fields"]
         current = fields.get("plugin.json") or next(iter(fields.values()))
         if history:
             listed = current in history
-            add(PASS if listed else FAIL, "README version history",
+            add(PASS if listed else FAIL, f"{history_file} version history",
                 f"lists {current}" if listed else f"does not list {current}")
 
     if release is None:
@@ -689,9 +693,9 @@ def check_versions(repo, slug, release=None, claude=None):
         tag = version_tuple(release)
         newest = max(history, key=version_tuple) if history else None
         if newest and version_tuple(newest) != tag:
-            add(FAIL, "release against README", f"release {release}, README history goes up to {newest}")
+            add(FAIL, f"release against {history_file}", f"release {release}, its history goes up to {newest}")
         elif newest:
-            add(PASS, "release against README", f"release {release}, README history {newest}")
+            add(PASS, f"release against {history_file}", f"release {release}, history {newest}")
         if current and version_tuple(current) != tag:
             behind = tag and version_tuple(current) and tag < version_tuple(current)
             add(FAIL, "release against manifest", f"release {release}, manifest {current}"

@@ -1,8 +1,8 @@
 {
   "name": "publish-skill",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
-  "description": "Publish Claude Code skills to GitHub and awesome-claude-skills lists with hard-won lessons encoded",
+  "description": "Publish a Claude Code skill to GitHub and check that every README install line loads it",
   "scripts": {
     "test": "node --test tests/*.test.mjs"
   },
