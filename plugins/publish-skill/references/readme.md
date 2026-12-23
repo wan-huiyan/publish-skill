@@ -24,7 +24,7 @@ Follow this structure (order matters for first-time visitor conversion):
    - `github/license` — reads from repo metadata
    - `github/last-commit` — shows repo activity (signals maintenance)
 
-   **Static badges** (update manually or via skill-sync):
+   **Static badges** (update by hand):
    - `badge/python-{PY_VERSIONS}-yellow` — no GitHub API source
    - `badge/Claude_Code-skill-orange` — constant marker
    - `badge/eval_assertions-{N}_passed-brightgreen` — if eval-suite.json exists

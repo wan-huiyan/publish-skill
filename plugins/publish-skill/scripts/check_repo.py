@@ -47,7 +47,8 @@ PROBE_TIMEOUT = 45
 
 SHELL_LANGS = {"", "bash", "sh", "shell", "zsh", "console", "shellsession", "text"}
 PLUGIN_LINE = re.compile(r"^(?:/plugin|claude\s+plugins?)\s+(?:marketplace\s+add|install|i)\s")
-CLONE_LINE = re.compile(r"\bgit\s+(?:-\S+\s+)*clone\s")
+# At the start of the line, or after "&&": a quoted command in sample output is not an install line.
+CLONE_LINE = re.compile(r"^(?:[^&;|]*&&\s*)*git\s+(?:-\S+\s+)*clone\s")
 HELPER_LINE = re.compile(r"^(?:mkdir|cp|ln|cd)\s")
 OTHER_INSTALL = re.compile(
     r"^(?:npx|bunx|pnpm\s+dlx)\s.*\b(?:add|skills?)\b"
@@ -109,7 +110,7 @@ def commands(block):
 def kind_of(command):
     if PLUGIN_LINE.match(command):
         return "plugin"
-    if CLONE_LINE.search(command):
+    if CLONE_LINE.match(command):
         return "clone"
     if OTHER_INSTALL.search(command):
         return "other"

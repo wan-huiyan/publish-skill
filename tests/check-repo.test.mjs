@@ -135,6 +135,12 @@ describe("check_repo.py: install lines", () => {
     assert.equal(r.code, 3, r.text);
   });
 
+  it("does not treat a line of sample output that quotes a command as an install line", () => {
+    const sample = [`FAIL  README.md:9  git clone ${CLONE_URL} ~/.claude/skills/demo`];
+    const r = check(fixture("sample-output", { blocks: [PLUGIN_LINES, sample] }));
+    assert.equal(r.report.install.length, 2, r.text);
+  });
+
   it("does not call a README without install lines a pass", () => {
     const r = check(fixture("none", { blocks: [["echo hello"]] }), { args: ["--no-versions"] });
     assert.equal(r.report.install[0].status, "COULD-NOT-RUN", r.text);
