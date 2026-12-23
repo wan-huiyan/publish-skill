@@ -155,6 +155,37 @@ describe("check_repo.py: install lines", () => {
     assert.match(r.line("cp -R").note, /mkdir -p ~\/\.claude\/skills/);
   });
 
+  it("does not touch the caller's repo when git variables are set, as they are in a git hook", () => {
+    const own = join(work, "callers-repo");
+    const git = (...args) => spawnSync("git", ["-C", own, "-c", "user.name=a", "-c", "user.email=a@localhost", ...args], { encoding: "utf-8" });
+    mkdirSync(own);
+    git("init", "-q");
+    git("commit", "-q", "--allow-empty", "--no-verify", "-m", "first");
+    const r = check(fixture("in a hook"), { env: { GIT_DIR: join(own, ".git") } });
+    assert.equal(git("rev-list", "--count", "HEAD").stdout.trim(), "1", "a commit was added to the caller's repo");
+    assert.equal(r.code, 0, r.text);
+  });
+
+  it("does not crash on a line with an unclosed quote", () => {
+    const r = check(fixture("quote", { blocks: [PLUGIN_LINES, [GOOD_CLONE[0], `${GOOD_CLONE[1]}  if it isn't there`]] }));
+    assert.equal(r.line("isn't").status, "COULD-NOT-RUN", r.text);
+    assert.equal(r.line("/plugin install").status, "PASS", r.text);
+  });
+
+  it("does not test GitHub's copy and call it the local one when it knows no address", () => {
+    const run = spawnSync("python3", [SCRIPT, fixture("no-address"), "--release", "v1.0.0", "--json"], { encoding: "utf-8" });
+    const report = JSON.parse(run.stdout);
+    assert.deepEqual(report.install.map((l) => l.status), ["COULD-NOT-RUN"], run.stdout);
+    assert.match(report.install[0].note, /--slug/);
+    assert.equal(run.status, 3);
+  });
+
+  it("is incomplete, not passing, when the versions agree but no install line was run", () => {
+    const r = check(fixture("versions-only", { blocks: [["echo hello"]] }));
+    assert.equal(r.report.counts.FAIL, 0, r.text);
+    assert.equal(r.code, 3);
+  });
+
   it("does not call a README without install lines a pass", () => {
     const r = check(fixture("none", { blocks: [["echo hello"]] }), { args: ["--no-versions"] });
     assert.equal(r.report.install[0].status, "COULD-NOT-RUN", r.text);
@@ -175,6 +206,17 @@ describe("check_repo.py: versions", () => {
     const r = check(fixture("unreleased", { version: "1.1.0" }), only);
     assert.equal(r.checkNamed("release against README").status, "FAIL", r.text);
     assert.equal(r.checkNamed("release against manifest").status, "FAIL", r.text);
+  });
+
+  it("fails on a manifest that is not valid JSON or has the wrong shape, without crashing", () => {
+    const broken = fixture("broken-json");
+    writeFileSync(join(broken, "plugins/demo/.claude-plugin/plugin.json"), '{"name": ');
+    assert.match(check(broken, only).checkNamed("manifest").note, /plugin\.json is not a valid JSON/);
+    const odd = fixture("odd-shape");
+    for (const plugins of [null, ["demo"]]) {
+      json(join(odd, ".claude-plugin/marketplace.json"), { name: "example-demo", plugins });
+      check(odd, only);
+    }
   });
 
   it("reads the history from CHANGELOG.md when the README has none", () => {

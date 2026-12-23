@@ -20,7 +20,8 @@ Commands are never passed to a shell. Only git clone, mkdir, cp, ln, cd and
 throwaway folder. Everything else is reported as COULD-NOT-RUN.
 
 Exit codes: 0 no failures; 1 something failed; 2 usage error or nothing could be checked;
-3 no failures, but something this script needs was missing, so the result is incomplete.
+3 no failures, but the result is incomplete: something this script needs was missing, or
+none of the install lines could be run.
 """
 
 import argparse
@@ -159,6 +160,12 @@ def install_groups(text):
 
 
 # --------------------------------------------------------------------------- sandbox
+
+def own_env(**extra):
+    """This process's environment without git's own variables. A git hook sets GIT_DIR, and with it
+    `git -C folder commit` would write to the caller's repo instead of that folder."""
+    return {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, **extra}
+
 
 def run(argv, cwd, env, timeout):
     """Run one program (no shell) and kill its whole process group on timeout."""
@@ -350,7 +357,11 @@ def split_command(command):
     lexer.whitespace_split = True
     lexer.commenters = "#"
     parts = [[]]
-    for token in lexer:
+    try:
+        tokens = list(lexer)
+    except ValueError as error:  # an apostrophe in a note after the command, for example
+        raise Unsupported(f"cannot read the line: {error}")
+    for token in tokens:
         if token == "&&":
             parts.append([])
         elif token and set(token) <= set(";|&<>()"):
@@ -498,9 +509,9 @@ def check_install(repo, slug, live, work, claude):
     if not groups:
         return [{"line": 0, "command": "README.md", "status": SKIP,
                  "note": "no install line found in any code block", "missing": False}]
-    redirects = {}
-    if not live and slug:
-        redirects = local_redirects(repo, slug, text, work)
+    if not live and not slug:
+        raise Missing("no GitHub address found for this folder: add --slug owner/repo, or --live")
+    redirects = {} if live else local_redirects(repo, slug, text, work)
     installer = Installer(work, redirects, claude)
     results, adds = [], []
     for group in groups:
@@ -519,7 +530,7 @@ def addresses(slug):
 def local_redirects(repo, slug, readme, work):
     """A one-commit copy of the repo, and the git settings that send its GitHub address there."""
     copy = Path(tempfile.mkdtemp(prefix="snapshot-", dir=work))
-    env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1")
+    env = own_env(GIT_CONFIG_NOSYSTEM="1")
     if (repo / ".git").exists():
         archive = work / "head.tar"
         code, out = run(["git", "-C", str(repo), "archive", "-o", str(archive), "HEAD"], str(work), env, 60)
@@ -547,10 +558,12 @@ def local_redirects(repo, slug, readme, work):
 # --------------------------------------------------------------------------- versions
 
 def read_json(path):
+    """A JSON object, or None if the file is missing or is anything else."""
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+    return data if isinstance(data, dict) else None
 
 
 def frontmatter_value(path, key):
@@ -589,8 +602,9 @@ def manifests(repo):
     """One entry per plugin: its name and every file that states its version."""
     market = read_json(repo / ".claude-plugin" / "marketplace.json") or {}
     plugins, problems = [], []
-    for entry in market.get("plugins", []):
-        source = entry.get("source")
+    entries = market.get("plugins")
+    for entry in entries if isinstance(entries, list) else []:
+        source = entry.get("source") if isinstance(entry, dict) else None
         if not isinstance(source, str):
             continue
         folder = repo / source
@@ -630,7 +644,7 @@ def published_release(slug):
     """Tag of the newest published release, or None if there is none."""
     if shutil.which("gh"):
         code, out = run(["gh", "api", f"repos/{slug}/releases/latest", "--jq", ".tag_name"],
-                        os.getcwd(), dict(os.environ), 30)
+                        os.getcwd(), own_env(), 30)
         if code == 0:
             return out.strip().splitlines()[-1]
         if "HTTP 404" in out:
@@ -653,6 +667,10 @@ def check_versions(repo, slug, release=None, claude=None):
     def add(status, what, note, missing=False):
         results.append({"check": what, "status": status, "note": note, "missing": missing})
 
+    for path in [repo / "package.json", *sorted(repo.glob(".claude-plugin/*.json")),
+                 *sorted(repo.glob("plugins/*/.claude-plugin/*.json"))]:
+        if path.is_file() and read_json(path) is None:
+            add(FAIL, "manifest", f"{path.relative_to(repo)} is not a valid JSON object")
     plugins, problems = manifests(repo)
     for problem in problems:
         add(FAIL, "plugin names", problem)
@@ -665,7 +683,7 @@ def check_versions(repo, slug, release=None, claude=None):
         add(PASS if len(set(fields.values())) == 1 else FAIL, label, listed)
         suite = read_json(plugin["folder"] / "eval-suite.json") or (
             read_json(repo / "eval-suite.json") if len(plugins) == 1 else None)
-        if isinstance(suite, dict) and suite.get("version") and str(suite["version"]) not in fields.values():
+        if suite and suite.get("version") and str(suite["version"]) not in fields.values():
             add(WARN, f"eval-suite.json ({plugin['name']})", f"says {suite['version']}, the plugin says {listed}")
 
     readme_path = repo / "README.md"
@@ -720,7 +738,7 @@ def check_versions(repo, slug, release=None, claude=None):
             stamps.append((doc.relative_to(repo), match.group(1)))
     installed = None
     if claude and any(s.startswith("Claude Code") for _, s in stamps):
-        code, out = run([claude, "--version"], os.getcwd(), dict(os.environ), 30)
+        code, out = run([claude, "--version"], os.getcwd(), own_env(), 30)
         installed = version_tuple(out) if code == 0 else None
     for doc, stamp in stamps:
         old = installed and stamp.startswith("Claude Code") and version_tuple(stamp) < installed
@@ -735,7 +753,7 @@ def repo_slug(repo):
     """owner/name from the git remote, else from the manifest."""
     sources = []
     if (repo / ".git").exists():
-        code, out = run(["git", "-C", str(repo), "remote", "get-url", "origin"], str(repo), dict(os.environ), 30)
+        code, out = run(["git", "-C", str(repo), "remote", "get-url", "origin"], str(repo), own_env(), 30)
         sources += [out] if code == 0 else []
     for manifest in [repo / ".claude-plugin" / "plugin.json", *repo.glob("plugins/*/.claude-plugin/plugin.json")]:
         data = read_json(manifest) or {}
@@ -768,7 +786,7 @@ def main(argv=None):
                 parser.error(f"not a folder or owner/repo: {args.repo}")
             slug, live, repo = args.repo, True, work / "clone"
             code, out = run(["git", "clone", "-q", "--depth", "1", f"https://github.com/{slug}.git", str(repo)],
-                            str(work), dict(os.environ, GIT_TERMINAL_PROMPT="0"), 90)
+                            str(work), own_env(GIT_TERMINAL_PROMPT="0"), 90)
             if code != 0:
                 print(f"check_repo: cannot clone {slug}: {last_line(out)}", file=sys.stderr)
                 return 2
@@ -777,7 +795,7 @@ def main(argv=None):
         report = {"repo": slug or repo.name, "tested": "GitHub" if live else "local last commit",
                   "install": [], "versions": []}
         if not live and (repo / ".git").exists():
-            code, out = run(["git", "-C", str(repo), "status", "--porcelain"], str(repo), dict(os.environ), 30)
+            code, out = run(["git", "-C", str(repo), "status", "--porcelain"], str(repo), own_env(), 30)
             report["uncommitted_not_tested"] = len(out.splitlines()) if code == 0 else 0
         try:
             if not args.no_install:
@@ -815,6 +833,8 @@ def main(argv=None):
         return 3
     if not count[PASS]:
         return 2
+    if report["install"] and not any(r["status"] == PASS for r in report["install"]):
+        return 3  # only the versions were checked
     return 0
 
 
