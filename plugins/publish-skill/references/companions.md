@@ -4,8 +4,9 @@
 
 - **skill-anonymizer** looks for client data before you publish (Step 0).
   `git clone --depth 1 https://github.com/wan-huiyan/skill-anonymizer.git /tmp/skill-anonymizer && mkdir -p ~/.claude/skills && cp -R /tmp/skill-anonymizer/plugins/skill-anonymizer ~/.claude/skills/skill-anonymizer`
-- **data-provenance-verifier** checks data files that ship with a skill.
-  `git clone --depth 1 https://github.com/wan-huiyan/data-provenance-verifier.git /tmp/data-provenance-verifier && mkdir -p ~/.claude/skills && cp -R /tmp/data-provenance-verifier/plugins/data-provenance-verifier ~/.claude/skills/data-provenance-verifier`
+- **observational-analysis-rigor** has a check for data files that ship with a skill: does the file match its source?
+  `/plugin marketplace add wan-huiyan/observational-analysis-rigor`, then
+  `/plugin install observational-analysis-rigor@wan-huiyan-observational-analysis-rigor`
 - **repo-hygiene**: pre-publish clean-up (stale files, secrets, .gitignore, caches). Run before Step 1.
 - **schliff** scores a skill's quality. Run it before Step 0.
 - **agent-review-panel** reviews the README from several angles.
