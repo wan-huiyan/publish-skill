@@ -74,6 +74,11 @@ describe("check_repo.py: install lines", () => {
     assert.equal(r.code, 0, r.text);
   });
 
+  it("passes the same repo when temp folders live under /tmp, as on Linux", () => {
+    const r = check(fixture("good-under-tmp"), { env: { TMPDIR: "/tmp" } });
+    assert.deepEqual(r.report.install.map((l) => l.status), ["PASS", "PASS", "PASS", "PASS"], r.text);
+  });
+
   it("fails a clone that leaves SKILL.md nested, and says where it ended up", () => {
     const r = check(fixture("nested", { blocks: [NESTED_CLONE] }));
     assert.equal(r.line("git clone").status, "FAIL", r.text);
@@ -107,7 +112,8 @@ describe("check_repo.py: install lines", () => {
   });
 
   it("does not run a line that would write outside the throwaway folder", () => {
-    const marker = join(work, "escaped");
+    // Not under /tmp, which the script maps into the throwaway folder. Never created.
+    const marker = `/var/tmp/check-repo-escaped-${process.pid}`;
     const lines = [GOOD_CLONE[0], `cp -R /tmp/demo/plugins/demo ${marker} && mkdir -p ~/.claude/skills`];
     const r = check(fixture("escape", { blocks: [lines] }));
     assert.equal(r.line("cp -R").status, "COULD-NOT-RUN", r.text);

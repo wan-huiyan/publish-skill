@@ -212,8 +212,9 @@ class Sandbox:
 
     def path(self, token):
         """Where a README path points inside the sandbox. Outside it: refuse."""
-        token = re.sub(r"^(?:~|\$HOME|\$\{HOME\})(?=/|$)", str(self.home), token)
-        token = re.sub(r"^(?:/private)?/tmp(?=/|$)", str(self.tmp), token)
+        # One pass: on Linux the throwaway HOME is itself under /tmp and must not be mapped again.
+        token = re.sub(r"^(?:(~|\$HOME|\$\{HOME\})|(?:/private)?/tmp)(?=/|$)",
+                       lambda m: str(self.home if m.group(1) else self.tmp), token)
         if "$" in token or "`" in token or token.startswith("~"):
             raise Unsupported(f"cannot expand `{token}`")
         full = Path(token) if os.path.isabs(token) else self.cwd / token
