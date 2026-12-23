@@ -1,6 +1,6 @@
 {
   "name": "publish-skill",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "private": true,
   "description": "Publish a Claude Code skill to GitHub and check that every README install line loads it",
   "scripts": {
