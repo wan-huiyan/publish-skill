@@ -55,6 +55,8 @@ OTHER_INSTALL = re.compile(
     r"|\b(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b"
     r"|^(?:(?:ba|z)?sh\s+|\./)\S*install\S*"
 )
+# A variable other than $HOME: usually the body of a "for" loop, which needs a shell.
+SHELL_VARIABLE = re.compile(r"\$(?!HOME\b|\{HOME\})\{?[A-Za-z_]")
 PLACEHOLDER = re.compile(r"<[A-Za-z][\w ./|-]*>|(?<!\$)\{[A-Za-z_][\w -]*\}")
 # Folders Claude Code reads. A path under one of these should make something appear.
 CLAUDE_TARGET = re.compile(r"\.claude/(?:skills|commands|agents|plugins)\b")
@@ -387,6 +389,8 @@ class Installer:
             return settle(SKIP, "runs code from outside the repo; this script does not run it")
         if PLACEHOLDER.search(text):
             return settle(SKIP, "has a placeholder a reader must fill in")
+        if SHELL_VARIABLE.search(text):
+            return settle(SKIP, "uses a shell variable or loop, which this script does not expand")
         if group["kind"] == "files" and not CLAUDE_TARGET.search(text):
             if OTHER_AGENT.search(text):
                 return settle(SKIP, "installs for another agent; only Claude Code is checked")
@@ -418,7 +422,10 @@ class Installer:
                     if code != 0:
                         if NETWORK_ERROR.search(out):
                             raise Missing("network: " + last_line(out))
-                        raise RuntimeError(f"exit {code}: {last_line(out)}")
+                        hint = ""
+                        if argv[0] == "cp" and "No such file" in out and not (sandbox.config / "skills").exists():
+                            hint = " (a fresh machine has no ~/.claude/skills: add `mkdir -p ~/.claude/skills`)"
+                        raise RuntimeError(f"exit {code}: {last_line(out)}{hint}")
                     if argv[1:4] == ["plugin", "marketplace", "add"]:
                         known = sandbox.config / "plugins" / "known_marketplaces.json"
                         if not known.is_file() or not json.loads(known.read_text()):

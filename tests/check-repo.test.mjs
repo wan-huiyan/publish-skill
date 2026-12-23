@@ -141,6 +141,20 @@ describe("check_repo.py: install lines", () => {
     assert.equal(r.report.install.length, 2, r.text);
   });
 
+  it("does not run a line that needs a shell variable, and does not call it a failure", () => {
+    const loop = [PLUGIN_LINES[0], "for p in demo; do", '  claude plugin install "$p@example-demo"', "done"];
+    const r = check(fixture("loop", { blocks: [loop] }));
+    assert.equal(r.line("$p@").status, "COULD-NOT-RUN", r.text);
+    assert.equal(r.report.counts.FAIL, 0, r.text);
+  });
+
+  it("says to create ~/.claude/skills when a copy fails because it is not there", () => {
+    const lines = [GOOD_CLONE[0], "cp -R /tmp/demo/plugins/demo ~/.claude/skills/demo"];
+    const r = check(fixture("no-mkdir", { blocks: [lines] }));
+    assert.equal(r.line("cp -R").status, "FAIL", r.text);
+    assert.match(r.line("cp -R").note, /mkdir -p ~\/\.claude\/skills/);
+  });
+
   it("does not call a README without install lines a pass", () => {
     const r = check(fixture("none", { blocks: [["echo hello"]] }), { args: ["--no-versions"] });
     assert.equal(r.report.install[0].status, "COULD-NOT-RUN", r.text);
