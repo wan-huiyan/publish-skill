@@ -99,7 +99,7 @@ PR may come from any fork. Don't guess — look it up:
 ```bash
 # Step 1: Find which fork and branch the PR comes from
 gh api repos/{owner}/{repo}/pulls/{num} --jq '.head.repo.full_name, .head.ref'
-# Output: wan-huiyan/field-notes
+# Output: wan-huiyan/forked-skill
 #         fix/installation-guide
 
 # Step 2: Clone THAT FORK (not the upstream repo)

@@ -80,6 +80,8 @@ A public repo keeps its history. Before the first push:
 - Use invented data and say that it is invented.
 - If history already holds something private, rewrite it before publishing, with the user's consent.
 
+The full checklist, including how to pick a demo domain: `references/private-data.md`.
+
 ## Step 1: Locate the Skill
 
 Usually `~/.claude/skills/{skill}/SKILL.md`. Read `name`, `description` and `version`.

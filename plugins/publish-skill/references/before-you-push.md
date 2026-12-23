@@ -137,3 +137,5 @@ Common panel findings across 5 repo reviews:
 - Missing limitations section
 - Quality Checklist removed (it was the quality contract)
 - Opening hook excludes non-target audiences
+
+If Puppeteer fails or is not installed, skip the screenshots and say so in the README.
