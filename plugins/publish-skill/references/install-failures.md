@@ -29,7 +29,7 @@ that your marketplace name is in `~/.claude/plugins/known_marketplaces.json` aft
 | `"./plugins/x"` | works, with SKILL.md at `plugins/x/SKILL.md` or `plugins/x/skills/<skill>/SKILL.md` |
 | `"./"` or `"."` | add and install both succeed. The skill loads only if SKILL.md is at the repo root or in `skills/<name>/`; if it is under `plugins/`, **no skill appears and nothing says so** |
 
-Older versions rejected `"."` and `"./"` with `Invalid schema: plugins.0.source: Invalid input`.
+Older versions were reported to reject `"."` and `"./"` with `Invalid schema: plugins.0.source: Invalid input`.
 `claude plugin validate .` passes the last row, which is why `check_repo.py` asks Claude what it
 loaded instead of trusting the exit code.
 
