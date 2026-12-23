@@ -50,7 +50,8 @@ It runs each install line in the README's code blocks in an empty, throwaway `HO
 | `COULD-NOT-RUN` | a placeholder, `npx`, another agent's folder, a path outside the sandbox, or a missing tool |
 
 It also compares the version fields, the README history and the newest published release. Exit 0
-means no failures; 1 a failure; 2 nothing could be checked; 3 incomplete because a tool was missing.
+means no failures; 1 a failure; 2 nothing could be checked; 3 incomplete: a tool was missing, or no
+install line could be run.
 Do not report a repo as installable on exit 2 or 3. Commands are never passed to a shell, but
 `git clone` and `claude plugin install` do fetch what the README names, so check repos you trust.
 
