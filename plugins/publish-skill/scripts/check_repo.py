@@ -127,17 +127,20 @@ def install_groups(text):
     folder, so that one working route cannot hide a broken one."""
     groups = []
     for block in code_blocks(text):
-        group = None
+        group, folders = None, []
         for number, command in commands(block):
             kind = kind_of(command)
             if kind is None:
                 continue
             item = (number, command)
+            if command.startswith("mkdir") and "&&" not in command:
+                folders.append(item)
             if kind == "clone":
-                # "mkdir -p ~/.claude/skills" before the clone belongs to the clone.
+                # "mkdir -p ~/.claude/skills" before the clone belongs to the clone, and to every
+                # later clone in the same block: a reader pastes the block as a whole.
                 if not (group and group["kind"] == "files"
                         and all(c.startswith("mkdir") for _, c in group["lines"])):
-                    group = {"kind": "files", "lines": []}
+                    group = {"kind": "files", "lines": list(folders)}
                     groups.append(group)
             elif kind == "plugin":
                 local_source = re.search(r"\sadd\s+(?:\.|~|/)", command)
@@ -662,6 +665,12 @@ def published_release(slug):
         raise Missing(f"could not read releases: {error}")
 
 
+def covers(entry, version):
+    """A history entry "3.11" stands for 3.11.0, 3.11.1 and so on."""
+    entry = entry.split(".")
+    return version.lstrip("v").split(".")[:len(entry)] == entry
+
+
 def check_versions(repo, slug, release=None, claude=None):
     results = []
 
@@ -699,7 +708,7 @@ def check_versions(repo, slug, release=None, claude=None):
         fields = plugins[0]["fields"]
         current = fields.get("plugin.json") or next(iter(fields.values()))
         if history:
-            listed = current in history
+            listed = any(covers(entry, current) for entry in history)
             add(PASS if listed else FAIL, f"{history_file} version history",
                 f"lists {current}" if listed else f"does not list {current}")
 
@@ -719,8 +728,9 @@ def check_versions(repo, slug, release=None, claude=None):
     elif release:
         tag = version_tuple(release)
         newest = max(history, key=version_tuple) if history else None
-        if newest and version_tuple(newest) != tag:
-            add(FAIL, f"release against {history_file}", f"release {release}, its history goes up to {newest}")
+        if newest and not covers(newest, release):
+            # In a repo with several plugins, the history may list each plugin's own versions.
+            add(WARN if len(plugins) > 1 else FAIL, f"release against {history_file}", f"release {release}, its history goes up to {newest}")
         elif newest:
             add(PASS, f"release against {history_file}", f"release {release}, history {newest}")
         if current and version_tuple(current) != tag:

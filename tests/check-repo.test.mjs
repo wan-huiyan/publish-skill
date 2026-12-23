@@ -200,10 +200,39 @@ describe("check_repo.py: install lines", () => {
     assert.equal(r.report.install[0].status, "COULD-NOT-RUN", r.text);
     assert.equal(r.code, 2);
   });
+
+  it("gives every clone in a block the folder that the block made first", () => {
+    const second = "git clone --depth 1 " + CLONE_URL + " /tmp/again";
+    const block = ["mkdir -p ~/.claude/skills",
+      `git clone --depth 1 ${CLONE_URL} /tmp/demo`, "cp -R /tmp/demo/plugins/demo ~/.claude/skills/demo",
+      second, "cp -R /tmp/again/plugins/demo ~/.claude/skills/again"];
+    const r = check(fixture("one-mkdir", { blocks: [block] }));
+    assert.equal(r.code, 0, r.text);
+    const without = check(fixture("no-mkdir", { blocks: [block.slice(1)] }));
+    assert.equal(without.code, 1, without.text);
+  });
 });
 
 describe("check_repo.py: versions", () => {
   const only = { args: ["--no-install"] };
+
+  it("accepts a short history entry (v1.1) for 1.1.0, but not for 1.2.0", () => {
+    const good = check(fixture("short-history", { version: "1.1.0", history: "v1.1" }), { args: ["--no-install", "--release", "v1.1.0"] });
+    assert.equal(good.checkNamed("README version history").status, "PASS", good.text);
+    assert.equal(good.checkNamed("release against README").status, "PASS", good.text);
+    const bad = check(fixture("short-history-old", { version: "1.2.0", history: "v1.1" }), { args: ["--no-install", "--release", "v1.2.0"] });
+    assert.equal(bad.checkNamed("README version history").status, "FAIL", bad.text);
+  });
+
+  it("only warns when a repo with several plugins keeps a history per plugin", () => {
+    const dir = fixture("bundle", { version: "0.5.0" });
+    json(join(dir, ".claude-plugin/marketplace.json"), {
+      name: "example-demo", owner: { name: "Example Owner" },
+      plugins: ["demo", "other"].map((name) => ({ name, source: "./plugins/demo", description: "A demo.", version: "0.5.0" })),
+    });
+    const r = check(dir, only);
+    assert.equal(r.checkNamed("release against README").status, "WARN", r.text);
+  });
 
   it("fails when the version fields disagree", () => {
     const r = check(fixture("drifted", { skillVersion: "0.9.0" }), only);

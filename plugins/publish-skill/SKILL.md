@@ -1,6 +1,6 @@
 ---
 name: publish-skill
-version: 2.7.0
+version: 2.7.1
 description: |
   Publish a Claude Code skill to GitHub and prove every README install line loads it; diagnose
   `claude plugin install` failures. Use when the user says "publish this skill", "put this on
