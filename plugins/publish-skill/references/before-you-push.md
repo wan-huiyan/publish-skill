@@ -119,3 +119,21 @@ Key CSS rules for clean page breaks:
 - `flex-wrap: nowrap` on flow diagrams prevents node wrapping to second row
 - `break-inside: avoid` on paragraphs prevents text splitting mid-sentence
 - Explicit page breaks between major sections via `.page-break-before` class
+
+## Step 6: Review Panel for README (Recommended)
+
+Run `/agent-review-panel` on the README before publishing:
+
+```
+Review the README at {path}. Evaluate whether it would attract a first-time
+visitor to install this Claude Code skill. Use 3 reviewers
+(Clarity Editor, Completeness Checker, Devil's Advocate).
+```
+
+Common panel findings across 5 repo reviews:
+- Missing demo screenshot (#1 issue for visual tools)
+- Threshold inconsistency between README and SKILL.md
+- Overclaiming in comparison tables
+- Missing limitations section
+- Quality Checklist removed (it was the quality contract)
+- Opening hook excludes non-target audiences

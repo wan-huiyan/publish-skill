@@ -159,8 +159,9 @@ the "Last verified against version X" line for skills that describe outside tool
 
 | When | Read |
 |---|---|
-| Screenshots, checking claims and links, PDF output | `references/before-you-push.md` |
-| README review by several agents | `/agent-review-panel` on the README |
+| Screenshots, checking claims and links, PDF output, README review | `references/before-you-push.md` |
+| Default branch, topics and fork contributions | `references/publishing.md` |
+| Companion skills, inputs and outputs | `references/companions.md` |
 | Submitting to an awesome list | `references/awesome-list.md` |
 | Renaming a published skill | `references/rename.md` |
 | skill-creator's trigger test shows 0% recall | `references/trigger-tests.md` |
