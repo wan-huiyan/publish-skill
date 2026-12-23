@@ -20,6 +20,9 @@ const GOOD_CLONE = [
 ];
 const NESTED_CLONE = [`git clone ${CLONE_URL} ~/.claude/skills/demo`];
 
+// A git hook sets GIT_DIR. With it, the commit one test makes would go into the caller's repo.
+for (const name of Object.keys(process.env)) if (name.startsWith("GIT_")) delete process.env[name];
+
 let work;
 before(() => {
   work = mkdtempSync(join(tmpdir(), "check-repo-test-"));
