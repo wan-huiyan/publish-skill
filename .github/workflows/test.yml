@@ -31,5 +31,10 @@ jobs:
       - name: Skill description cap gate
         run: python3 plugins/publish-skill/scripts/check_skill_descriptions.py . --no-color --triggers
 
+      # tests/check-repo.test.mjs installs fixture repos with the real CLI (no login
+      # needed). Without it those tests fail rather than skip.
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
       - name: Run tests
         run: npm test

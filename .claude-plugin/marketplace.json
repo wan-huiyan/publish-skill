@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "wan-huiyan-publish-skill",
-  "description": "Single-plugin marketplace for publish-skill — a Claude Code skill for publishing skills to GitHub and awesome-claude-skills lists with hard-won lessons encoded.",
+  "description": "Single-plugin marketplace for publish-skill.",
   "owner": {
     "name": "wan-huiyan"
   },
@@ -9,8 +9,8 @@
     {
       "name": "publish-skill",
       "source": "./plugins/publish-skill",
-      "description": "Publish Claude Code skills to GitHub and awesome-claude-skills lists with hard-won lessons encoded",
-      "version": "2.6.0"
+      "description": "Publish a Claude Code skill to GitHub and check that every README install line loads it",
+      "version": "2.7.0"
     }
   ]
 }

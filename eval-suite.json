@@ -1,6 +1,6 @@
 {
   "skill": "publish-skill",
-  "version": "2.5.0",
+  "version": "2.7.0",
   "triggers": [
     {"prompt": "publish this skill to GitHub", "should_trigger": true},
     {"prompt": "put this skill on GitHub as a public repo", "should_trigger": true},
@@ -33,6 +33,10 @@
     {"prompt": "plugin not found in marketplace when I install my own skill", "should_trigger": true},
     {"prompt": "wrong plugin source field in marketplace.json", "should_trigger": true},
     {"prompt": "Invalid schema: plugins.0.source: Invalid input when adding my marketplace", "should_trigger": true},
+
+    {"prompt": "check my install lines before I push this skill repo", "should_trigger": true},
+    {"prompt": "are my skills in sync with their GitHub repos?", "should_trigger": true},
+    {"prompt": "which of my installed skills are out of date?", "should_trigger": true},
 
     {"prompt": "create a new skill from scratch for linting", "should_trigger": false},
     {"prompt": "check this code for memory leaks", "should_trigger": false},
