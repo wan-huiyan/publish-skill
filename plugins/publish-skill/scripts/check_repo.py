@@ -591,22 +591,45 @@ def version_tuple(text):
     return tuple(int(x or 0) for x in match.groups()) if match else None
 
 
-def history_versions(readme):
-    """Version numbers listed under a "Version history" style heading."""
-    found, level = [], None
+def history_lines(readme):
+    """The lines under a "Version history" style heading."""
+    level = None
     for line in readme.splitlines():
         heading = re.match(r"(#{1,6})\s+(.*)", line)
-        if heading and not (level and re.match(r"[\[`v]*\d+\.\d+", heading.group(2))):
+        if heading and not (level and re.match(r"[\[`*v]*(?:\d+\.\d+|\d{4}-\d{2}-\d{2})", heading.group(2))):
             if re.search(r"version history|changelog|release notes|^history", heading.group(2), re.I):
                 level = len(heading.group(1))
                 continue
             if level and len(heading.group(1)) <= level:
                 level = None
         if level:
-            entry = re.match(r"\s*(?:[-*]\s+|\|\s*|#{1,6}\s+)[*\[`]*v?(\d+\.\d+(?:\.\d+)?)", line)
-            if entry:
-                found.append(entry.group(1))
-    return found
+            yield line
+
+
+def history_versions(readme):
+    """Versions of the entries that start with one: "- **1.7.0** (2026-12-24)"."""
+    entries = (re.match(r"\s*(?:[-*]\s+|\|\s*|#{1,6}\s+)[*\[`]*v?(\d+\.\d+(?:\.\d+)?)", line) for line in history_lines(readme))
+    return [entry.group(1) for entry in entries if entry]
+
+
+def dated_versions(readme):
+    """Versions named on the latest date, in a history whose entries start with one: "- 2026-12-24: v1.7.0".
+
+    None if no entry starts with a date. Such a line can also name other things (a Python version, another
+    plugin), so a match shows the version is listed, but no match does not show that it is missing.
+    """
+    days = {}
+    for line in history_lines(readme):
+        entry = re.match(r"\s*(?:[-*]\s+|\|\s*|#{1,6}\s+)[*\[`]*(\d{4}-\d{2}-\d{2})\b(.*)", line)
+        if entry:
+            number = r"[*`]*v?(\d+\.\d+(?:\.\d+)?)(?!\.?\d)"
+            text = entry.group(2)
+            # "1.6.0 -> 1.7.0": only the number after the arrow is new.
+            named = re.findall(rf"(?:->|→)\s*{number}", text) or (
+                re.findall(r"(?<![\d.])v?(\d+\.\d+\.\d+)(?!\.?\d)", text)
+                + re.findall(r"(?:\bv|\*\*|\|\s*)(\d+\.\d+)(?!\.?\d)", text))
+            days.setdefault(entry.group(1), []).extend(named)
+    return days[max(days)] if days else None
 
 
 def manifests(repo):
@@ -705,19 +728,21 @@ def check_versions(repo, slug, release=None, claude=None):
 
     readme_path = repo / "README.md"
     readme = readme_path.read_text(encoding="utf-8", errors="replace") if readme_path.is_file() else ""
-    history, history_file = history_versions(readme), "README"
-    if not history and (repo / "CHANGELOG.md").is_file():
+    history, dated, history_file = history_versions(readme), dated_versions(readme), "README"
+    if not history and dated is None and (repo / "CHANGELOG.md").is_file():
         log = (repo / "CHANGELOG.md").read_text(encoding="utf-8", errors="replace")
         # A changelog's own title counts as the heading, so look at its version headings too.
-        history, history_file = history_versions("## Changelog\n" + re.sub(r"(?m)^#\s.*$", "", log)), "CHANGELOG"
+        log = "## Changelog\n" + re.sub(r"(?m)^#\s.*$", "", log)
+        history, dated, history_file = history_versions(log), dated_versions(log), "CHANGELOG"
     current = None
     if len(plugins) == 1 and plugins[0]["fields"]:
         fields = plugins[0]["fields"]
         current = fields.get("plugin.json") or next(iter(fields.values()))
-        if history:
-            listed = any(covers(entry, current) for entry in history)
-            add(PASS if listed else FAIL, f"{history_file} version history",
-                f"lists {current}" if listed else f"does not list {current}")
+        if history or dated is not None:
+            listed = any(covers(entry, current) for entry in history + (dated or []))
+            unsure = "" if dated is None else " in a form this script reads; look at the newest entry"
+            add(PASS if listed else FAIL if dated is None else WARN, f"{history_file} version history",
+                f"lists {current}" if listed else f"does not list {current}{unsure}")
 
     if release is None:
         if not slug:
@@ -735,7 +760,11 @@ def check_versions(repo, slug, release=None, claude=None):
     elif release:
         tag = version_tuple(release)
         newest = max(history, key=version_tuple) if history else None
-        if newest and not covers(newest, release):
+        if dated is not None:
+            listed = any(covers(entry, release) for entry in dated)
+            add(PASS if listed else WARN, f"release against {history_file}", f"release {release}, "
+                + ("named on the latest date in the history" if listed else "not found on the latest date in the history"))
+        elif newest and not covers(newest, release):
             # In a repo with several plugins, the history may list each plugin's own versions.
             add(WARN if len(plugins) > 1 else FAIL, f"release against {history_file}", f"release {release}, its history goes up to {newest}")
         elif newest:
