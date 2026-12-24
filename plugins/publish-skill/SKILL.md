@@ -1,6 +1,6 @@
 ---
 name: publish-skill
-version: 2.7.1
+version: 2.8.0
 description: |
   Publish a Claude Code skill to GitHub and prove every README install line loads it; diagnose
   `claude plugin install` failures. Use when the user says "publish this skill", "put this on
@@ -46,7 +46,7 @@ It runs each install line in the README's code blocks in an empty, throwaway `HO
 | Result | Meaning |
 |---|---|
 | `PASS` | the command worked and, where it should add a skill, Claude lists a new one |
-| `FAIL` | the command failed, or it worked and no skill appeared |
+| `FAIL` | the command failed, it worked and no skill appeared, or Claude Code has no such command |
 | `COULD-NOT-RUN` | a placeholder, `npx`, another agent's folder, a path outside the sandbox, or a missing tool |
 
 It also compares the version fields, the README history and the newest published release. Exit 0

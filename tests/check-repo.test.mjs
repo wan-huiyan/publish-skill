@@ -92,6 +92,16 @@ describe("check_repo.py: install lines", () => {
     assert.equal(r.line("git clone").status, "FAIL", r.text);
   });
 
+  it("fails a README line that uses a command Claude Code does not have", () => {
+    for (const command of ["claude skill install example-owner/demo", "claude install-skill example-owner/demo",
+                           "claude install skill example-owner/demo", "/skill install example-owner/demo"]) {
+      const r = check(fixture(`no-such-${command.replace(/\W+/g, "-")}`, { blocks: [[command]] }));
+      assert.equal(r.line(command).status, "FAIL", r.text);
+      assert.match(r.line(command).note, /no such command/);
+      assert.equal(r.code, 1, r.text);
+    }
+  });
+
   it("fails when marketplace.json is at the repo root", () => {
     const r = check(fixture("root-marketplace", { market: ".", blocks: [PLUGIN_LINES] }));
     assert.equal(r.line("marketplace add").status, "FAIL", r.text);

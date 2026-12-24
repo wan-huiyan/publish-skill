@@ -20,6 +20,14 @@ FAIL  README.md:122  git clone https://github.com/wan-huiyan/publish-skill.git ~
 
 Each line gets `PASS`, `FAIL` or `COULD-NOT-RUN`. It also checks that the version fields agree and that the newest published release matches the README or CHANGELOG history.
 
+## Proof
+
+[One loose SKILL.md made into a repo, then broken three ways](docs/proof/three-faults.txt). Each fault fails for its own reason:
+
+<img src="docs/proof/three-faults.svg" alt="Terminal output: the packaged repo passes all four install lines; a command that does not exist, a misplaced marketplace.json and a wrong source field each fail" width="698">
+
+Also measured: [trigger phrases cut off in five popular skill repos](docs/proof/listing-limit.md) (none in 460 skills, with one before and after on an invented description), and [the drift report over 57 public repos](docs/proof/drift-report-example.txt).
+
 ## Install
 
 In Claude Code, as two separate commands:

@@ -51,6 +51,8 @@ PLUGIN_LINE = re.compile(r"^(?:/plugin|claude\s+plugins?)\s+(?:marketplace\s+add
 # At the start of the line, or after "&&": a quoted command in sample output is not an install line.
 CLONE_LINE = re.compile(r"^(?:[^&;|]*&&\s*)*git\s+(?:-\S+\s+)*clone\s")
 HELPER_LINE = re.compile(r"^(?:mkdir|cp|ln|cd)\s")
+# Commands people write in READMEs that Claude Code does not have.
+NO_SUCH_COMMAND = re.compile(r"^(?:claude\s+(?:skills?\s+(?:install|add)|install-skill|install\s+skill)|/skills?\s+install)\b")
 OTHER_INSTALL = re.compile(
     r"^(?:npx|bunx|pnpm\s+dlx)\s.*\b(?:add|skills?)\b"
     r"|\b(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b"
@@ -111,6 +113,8 @@ def commands(block):
 
 
 def kind_of(command):
+    if NO_SUCH_COMMAND.match(command):
+        return "no-such-command"
     if PLUGIN_LINE.match(command):
         return "plugin"
     if CLONE_LINE.match(command):
@@ -155,7 +159,7 @@ def install_groups(text):
                     group = {"kind": "files", "lines": []}
                     groups.append(group)
             else:
-                groups.append({"kind": "other", "lines": [item]})
+                groups.append({"kind": kind, "lines": [item]})
                 group = None
                 continue
             group["lines"].append(item)
@@ -400,6 +404,9 @@ class Installer:
             return results
 
         text = " ".join(c for _, c in lines)
+        if group["kind"] == "no-such-command":
+            return settle(FAIL, "Claude Code has no such command; use `claude plugin marketplace add owner/repo`, "
+                                "then `claude plugin install name@marketplace`")
         if group["kind"] == "other":
             return settle(SKIP, "runs code from outside the repo; this script does not run it")
         if PLACEHOLDER.search(text):
