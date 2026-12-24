@@ -1,0 +1,121 @@
+# drift_report.py over public copies of 57 of the author's repos, 2026-12-24.
+# Read only. Each repo's default branch was exported into an empty folder; no installed-skills folder was read.
+# Run from that folder:  python3 drift_report.py --repos * --installed <a folder that does not exist>
+# 256 SKILL.md files were there (folders named tests left out). 18 skill names have copies that differ. Exit code 1.
+# Where a repo is a bundle or an archive, a difference can be on purpose. The report does not know which copy is right.
+
+(no installed skills folder at <a folder that does not exist>; comparing repo copies only)
+COPIES DIFFER  cohort-milestone-lift-is-funnel-position-not-effect
+               2.0.0  observational-analysis-rigor/plugins/observational-analysis-rigor/skills/cohort-milestone-lift-is-funnel-position-not-effect
+               1.0.0  overnight-workflows/plugins/observational-analysis-rigor/skills/cohort-milestone-lift-is-funnel-position-not-effect
+COPIES DIFFER  data-provenance-verifier
+               no version  data-provenance-verifier/plugins/data-provenance-verifier
+               2.0.0  observational-analysis-rigor/plugins/observational-analysis-rigor/skills/data-provenance-verifier
+               no version  overnight-workflows/plugins/observational-analysis-rigor/skills/data-provenance-verifier
+COPIES DIFFER  finding-verification-live-bq-triple-probe
+               2.0.0  observational-analysis-rigor/plugins/observational-analysis-rigor/skills/finding-verification-live-bq-triple-probe
+               1.0.0  overnight-workflows/plugins/observational-analysis-rigor/skills/finding-verification-live-bq-triple-probe
+COPIES DIFFER  funnel-lever-vs-predictor-deleaked-forward-gap
+               2.0.0  observational-analysis-rigor/plugins/observational-analysis-rigor/skills/funnel-lever-vs-predictor-deleaked-forward-gap
+               1.6.0  overnight-workflows/plugins/observational-analysis-rigor/skills/funnel-lever-vs-predictor-deleaked-forward-gap
+COPIES DIFFER  gh-squash-merge-closes-only-one-issue
+               1.0.0  agent-traffic-control/plugins/agent-traffic-control/skills/gh-squash-merge-closes-only-one-issue
+               1.0.0  agent-traffic-control-archive/plugins/agent-traffic-control/skills/gh-squash-merge-closes-only-one-issue
+COPIES DIFFER  large-redesign-parallel-branch-collision-audit
+               1.0.0  agent-traffic-control/plugins/agent-traffic-control/skills/large-redesign-parallel-branch-collision-audit
+               1.0.0  overnight-workflows/plugins/large-redesign-parallel-branch-collision-audit
+COPIES DIFFER  observational-analysis-rigor
+               2.0.0  observational-analysis-rigor/plugins/observational-analysis-rigor/skills/observational-analysis-rigor
+               1.1.0  overnight-workflows/plugins/observational-analysis-rigor/skills/observational-analysis-rigor
+COPIES DIFFER  observational-version-comparison-confounded-by-time
+               2.0.0  observational-analysis-rigor/plugins/observational-analysis-rigor/skills/observational-version-comparison-confounded-by-time
+               1.0.0  overnight-workflows/plugins/observational-analysis-rigor/skills/observational-version-comparison-confounded-by-time
+COPIES DIFFER  plan-review-integrator
+               2.0.2  agent-review-panel/skills/plan-review-integrator
+               1.3.0  plan-review-integrator/plugins/plan-review-integrator
+COPIES DIFFER  publish-skill
+               2.1.0  claude-skill-authoring/plugins/publish-skill
+               2.7.1  publish-skill/plugins/publish-skill
+COPIES DIFFER  session-handoff
+               1.9.0  context-baton/plugins/session-handoff
+               1.27.0  session-handoff/plugins/session-handoff
+COPIES DIFFER  skill-anonymizer
+               no version  claude-skill-authoring/plugins/skill-anonymizer
+               1.4.0  skill-anonymizer/plugins/skill-anonymizer
+COPIES DIFFER  skill-portfolio-audit
+               1.0.0  claude-skill-authoring/plugins/skill-portfolio-audit
+               1.1.0  skill-portfolio-audit/plugins/skill-portfolio-audit
+COPIES DIFFER  skill-portfolio-existence-review
+               1.3.0  agent-review-panel/skills/skill-portfolio-existence-review
+               1.1.2  skill-portfolio-existence-review/plugins/skill-portfolio-existence-review
+COPIES DIFFER  skill-sync
+               1.1.0  claude-skill-authoring/plugins/skill-sync
+               1.3.0  skill-sync/plugins/skill-sync
+COPIES DIFFER  stacked-pr-base-branch-deletion-auto-closes-dependent
+               1.2.1  agent-traffic-control/plugins/agent-traffic-control/skills/stacked-pr-base-branch-deletion-auto-closes-dependent
+               1.0.0  agent-traffic-control-archive/plugins/agent-traffic-control/skills/stacked-pr-base-branch-deletion-auto-closes-dependent
+COPIES DIFFER  target-leakage-guard-misses-transforms-of-the-target
+               2.0.0  observational-analysis-rigor/plugins/observational-analysis-rigor/skills/target-leakage-guard-misses-transforms-of-the-target
+               1.0.0  overnight-workflows/plugins/observational-analysis-rigor/skills/target-leakage-guard-misses-transforms-of-the-target
+COPIES DIFFER  two-lever-synergy-scale-dependent-and-simpson-ceiling
+               2.0.0  observational-analysis-rigor/plugins/observational-analysis-rigor/skills/two-lever-synergy-scale-dependent-and-simpson-ceiling
+               1.0.0  overnight-workflows/plugins/observational-analysis-rigor/skills/two-lever-synergy-scale-dependent-and-simpson-ceiling
+
+# The commit of each repo that was read:
+# agent-review-panel bc93295
+# agent-traffic-control-archive 9f274cf
+# agent-traffic-control 4209c2be
+# ai-trust-evaluation 6ecedb3
+# api-billing-toggle a5633e3
+# batch-experiment-cost-optimizer 3b15e98
+# birthday-card-pool 1d047ce
+# causal-impact-campaign 4e51e5b
+# ci-spend-audit 53bb072
+# claude-client-proposal-slide 4954cf4
+# claude-code-session-repair 6d5ce1e
+# claude-ecosystem-hygiene 34703f3
+# claude-skill-authoring cd10867
+# claude-statusline 479eaeb
+# client-signal-triage 731f6cd
+# clone-an-imposter 6307778
+# cloud-run-batch-experiment 08bddfa
+# context-baton 284999d
+# context-police 79d3ddf
+# cutify-this aebe967
+# dashboard-audit-toolkit 0999bf9
+# data-provenance-verifier 34fc3d3
+# dbt-model-planner 8e0b1f4
+# downshift 49657cc
+# external-data-scout f058851
+# gcp-dataform-rest-api-deploy 8f16687
+# git-squash a2c8a90
+# google-trends-browser-fetch 3f04647
+# guide-your-ai-art e3151eb
+# jira-fairy e914788
+# memory-hygiene ca83df1
+# ml-feature-evaluator cfbdc8e
+# ml-training-window-assessor 1e0f75d
+# more-bananas f735637
+# morning-fairy cb00a079
+# no-ask-left-behind 10e65fe
+# observational-analysis-rigor 2cf24a9
+# overnight-workflows 43515fe
+# permutation-validation 4da284b
+# pixel-art 8dcbee6
+# plan-review-integrator 33aa5b6
+# pomodo 2028294
+# promptback ef7c7a2
+# publish-skill 1b35b61
+# rewind-that-call 2c4f064
+# session-handoff a430a20
+# shap-waterfall-calibrator-skill ac2a329
+# show-and-tell ae6fe87
+# skill-anonymizer 884d558
+# skill-portfolio-audit e44a6cd
+# skill-portfolio-existence-review 3e46c50
+# skill-sync 7b03877
+# subagent-driven-development 8a12ed5
+# swoosh-that-deck 5f69096
+# test-effectiveness-auditor e83ee3a
+# token-torch bdaa38c
+# wiggle-that-diagram 3cb1087
