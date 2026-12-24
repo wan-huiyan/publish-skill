@@ -234,6 +234,37 @@ describe("check_repo.py: versions", () => {
     assert.equal(bad.checkNamed("README version history").status, "FAIL", bad.text);
   });
 
+  it("reads a history whose entries start with a date", () => {
+    const listed = {
+      "newest first": "2026-12-24: v1.7.0\n- 2026-12-01: v1.6.0",
+      "oldest first": "2026-12-01: v1.6.0\n- 2026-12-24: v1.7.0",
+      "old and new number": "2026-12-24: 1.6.0 -> 1.7.0",
+      "bold, with an arrow": "**2026-12-24** — `demo` → **v1.7.0**. Needs other-plugin 2.0.0 or later",
+      "two entries on one day": "2026-12-24: v1.6.0\n- 2026-12-24: v1.7.0",
+      "another bold number": "**2026-12-24** — v1.7.0, needs Python **3.12**",
+      "end of a sentence": "2026-12-24: released v1.7.0.",
+      "two parts": "2026-12-24: v1.7, faster",
+    };
+    for (const [name, history] of Object.entries(listed)) {
+      const good = check(fixture(`dated-${name.replace(/\W+/g, "-")}`, { version: "1.7.0", history }), { args: ["--no-install", "--release", "v1.7.0"] });
+      assert.equal(good.checkNamed("README version history").status, "PASS", name + good.text);
+      assert.equal(good.checkNamed("release against README").status, "PASS", name + good.text);
+    }
+  });
+
+  it("only warns when a dated history does not name the version, because the line may name something else", () => {
+    const unclear = {
+      "a tool": "2026-12-24: checked against Claude Code 2.1.339\n- 2026-12-20: v1.7.0",
+      "an older version": "2026-12-24: v1.6.0",
+      "no number": "2026-12-24: small fixes",
+    };
+    for (const [name, history] of Object.entries(unclear)) {
+      const result = check(fixture(`unclear-${name.replace(/\W+/g, "-")}`, { version: "1.7.0", history }), { args: ["--no-install", "--release", "v1.7.0"] });
+      assert.equal(result.checkNamed("README version history").status, "WARN", name + result.text);
+      assert.equal(result.checkNamed("release against README").status, "WARN", name + result.text);
+    }
+  });
+
   it("only warns when a repo with several plugins keeps a history per plugin", () => {
     const dir = fixture("bundle", { version: "0.5.0" });
     json(join(dir, ".claude-plugin/marketplace.json"), {
