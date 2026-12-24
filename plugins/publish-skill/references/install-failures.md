@@ -12,7 +12,8 @@ them in sequence.
 `claude skill install <owner/repo>`. This command DOES NOT EXIST; the deprecated form was
 `claude install skill` which was removed. Users get "command not found" or confusing errors.
 Fix: always use the two-step flow `claude plugin marketplace add <owner/repo>` then
-`claude plugin install <plugin-name>@<marketplace-name>`.
+`claude plugin install <plugin-name>@<marketplace-name>`. `check_repo.py` fails a README line
+that uses the missing command.
 
 **Layer 2: marketplace.json at the wrong path** — v1.x placed `marketplace.json` at the
 repo root. Claude Code looks for it at `.claude-plugin/marketplace.json`. On 2.1.339,
