@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="698" height="888" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">
+<style>@keyframes show{from{opacity:0}to{opacity:1}}text{animation:show .01s backwards}@media (prefers-reduced-motion:reduce){text{animation:none}}</style>
+<rect width="100%" height="100%" rx="8" fill="#0d1117"/>
+<text x="12" y="24" fill="#f2cc60" style="animation-delay:0.00s" xml:space="preserve">Start: one loose file</text>
+<text x="12" y="42" fill="#c9d1d9" style="animation-delay:0.12s" xml:space="preserve">    SKILL.md</text>
+<text x="12" y="60" fill="#c9d1d9" style="animation-delay:0.24s" xml:space="preserve"></text>
+<text x="12" y="78" fill="#f2cc60" style="animation-delay:0.36s" xml:space="preserve">Packaged as a repo</text>
+<text x="12" y="96" fill="#c9d1d9" style="animation-delay:0.48s" xml:space="preserve">    .claude-plugin/marketplace.json</text>
+<text x="12" y="114" fill="#c9d1d9" style="animation-delay:0.60s" xml:space="preserve">    README.md</text>
+<text x="12" y="132" fill="#c9d1d9" style="animation-delay:0.72s" xml:space="preserve">    plugins/hello-notes/.claude-plugin/plugin.json</text>
+<text x="12" y="150" fill="#c9d1d9" style="animation-delay:0.84s" xml:space="preserve">    plugins/hello-notes/skills/hello-notes/SKILL.md</text>
+<text x="12" y="168" fill="#c9d1d9" style="animation-delay:0.96s" xml:space="preserve"></text>
+<text x="12" y="186" fill="#f2cc60" style="animation-delay:1.08s" xml:space="preserve">$ check_repo.py good-repo</text>
+<text x="12" y="204" fill="#7ee787" style="animation-delay:1.20s" xml:space="preserve">  PASS  claude plugin marketplace add example-owner/hello-notes</text>
+<text x="12" y="222" fill="#7ee787" style="animation-delay:1.32s" xml:space="preserve">  PASS  claude plugin install hello-notes@example-hello-notes</text>
+<text x="12" y="240" fill="#7ee787" style="animation-delay:1.44s" xml:space="preserve">  PASS  git clone --depth 1 https://github.com/example-owner/hello-notes.git /tmp/hello-notes</text>
+<text x="12" y="258" fill="#7ee787" style="animation-delay:1.56s" xml:space="preserve">  PASS  mkdir -p ~/.claude/skills &amp;&amp; cp -R</text>
+<text x="12" y="276" fill="#c9d1d9" style="animation-delay:1.68s" xml:space="preserve">      /tmp/hello-notes/plugins/hello-notes/skills/hello-notes ~/.claude/skills/hello-notes</text>
+<text x="12" y="294" fill="#c9d1d9" style="animation-delay:1.80s" xml:space="preserve">  exit code 0</text>
+<text x="12" y="312" fill="#c9d1d9" style="animation-delay:1.92s" xml:space="preserve"></text>
+<text x="12" y="330" fill="#f2cc60" style="animation-delay:2.04s" xml:space="preserve">Fault 1: the README uses a command that does not exist</text>
+<text x="12" y="348" fill="#ff7b72" style="animation-delay:2.16s" xml:space="preserve">  FAIL  claude skill install example-owner/hello-notes</text>
+<text x="12" y="366" fill="#c9d1d9" style="animation-delay:2.28s" xml:space="preserve">        Claude Code has no such command; use `claude plugin marketplace add owner/repo`, then</text>
+<text x="12" y="384" fill="#c9d1d9" style="animation-delay:2.40s" xml:space="preserve">            `claude plugin install name@marketplace`</text>
+<text x="12" y="402" fill="#7ee787" style="animation-delay:2.52s" xml:space="preserve">  PASS  git clone --depth 1 https://github.com/example-owner/hello-notes.git /tmp/hello-notes</text>
+<text x="12" y="420" fill="#7ee787" style="animation-delay:2.64s" xml:space="preserve">  PASS  mkdir -p ~/.claude/skills &amp;&amp; cp -R</text>
+<text x="12" y="438" fill="#c9d1d9" style="animation-delay:2.76s" xml:space="preserve">      /tmp/hello-notes/plugins/hello-notes/skills/hello-notes ~/.claude/skills/hello-notes</text>
+<text x="12" y="456" fill="#c9d1d9" style="animation-delay:2.88s" xml:space="preserve">  exit code 1</text>
+<text x="12" y="474" fill="#c9d1d9" style="animation-delay:3.00s" xml:space="preserve"></text>
+<text x="12" y="492" fill="#f2cc60" style="animation-delay:3.12s" xml:space="preserve">Fault 2: marketplace.json is at the repo root</text>
+<text x="12" y="510" fill="#ff7b72" style="animation-delay:3.24s" xml:space="preserve">  FAIL  claude plugin marketplace add example-owner/hello-notes</text>
+<text x="12" y="528" fill="#c9d1d9" style="animation-delay:3.36s" xml:space="preserve">        exit 1: Adding marketplace…✘ Failed to add marketplace: Marketplace file not found at</text>
+<text x="12" y="546" fill="#c9d1d9" style="animation-delay:3.48s" xml:space="preserve">            &lt;tmp&gt;/...</text>
+<text x="12" y="564" fill="#c9d1d9" style="animation-delay:3.60s" xml:space="preserve">  COULD-NOT-RUN  claude plugin install hello-notes@example-hello-notes</text>
+<text x="12" y="582" fill="#7ee787" style="animation-delay:3.72s" xml:space="preserve">  PASS  git clone --depth 1 https://github.com/example-owner/hello-notes.git /tmp/hello-notes</text>
+<text x="12" y="600" fill="#7ee787" style="animation-delay:3.84s" xml:space="preserve">  PASS  mkdir -p ~/.claude/skills &amp;&amp; cp -R</text>
+<text x="12" y="618" fill="#c9d1d9" style="animation-delay:3.96s" xml:space="preserve">      /tmp/hello-notes/plugins/hello-notes/skills/hello-notes ~/.claude/skills/hello-notes</text>
+<text x="12" y="636" fill="#c9d1d9" style="animation-delay:4.08s" xml:space="preserve">  exit code 1</text>
+<text x="12" y="654" fill="#c9d1d9" style="animation-delay:4.20s" xml:space="preserve"></text>
+<text x="12" y="672" fill="#f2cc60" style="animation-delay:4.32s" xml:space="preserve">Fault 3: &quot;source&quot; is &quot;./&quot; while the skill is under plugins/</text>
+<text x="12" y="690" fill="#7ee787" style="animation-delay:4.44s" xml:space="preserve">  PASS  claude plugin marketplace add example-owner/hello-notes</text>
+<text x="12" y="708" fill="#ff7b72" style="animation-delay:4.56s" xml:space="preserve">  FAIL  claude plugin install hello-notes@example-hello-notes</text>
+<text x="12" y="726" fill="#c9d1d9" style="animation-delay:4.68s" xml:space="preserve">        installed, but Claude finds no skill, command or agent in it</text>
+<text x="12" y="744" fill="#7ee787" style="animation-delay:4.80s" xml:space="preserve">  PASS  git clone --depth 1 https://github.com/example-owner/hello-notes.git /tmp/hello-notes</text>
+<text x="12" y="762" fill="#7ee787" style="animation-delay:4.92s" xml:space="preserve">  PASS  mkdir -p ~/.claude/skills &amp;&amp; cp -R</text>
+<text x="12" y="780" fill="#c9d1d9" style="animation-delay:5.04s" xml:space="preserve">      /tmp/hello-notes/plugins/hello-notes/skills/hello-notes ~/.claude/skills/hello-notes</text>
+<text x="12" y="798" fill="#c9d1d9" style="animation-delay:5.16s" xml:space="preserve">  exit code 1</text>
+<text x="12" y="816" fill="#c9d1d9" style="animation-delay:5.28s" xml:space="preserve"></text>
+<text x="12" y="834" fill="#c9d1d9" style="animation-delay:5.40s" xml:space="preserve">`claude plugin validate` on the fault 3 repo: exit 0</text>
+<text x="12" y="852" fill="#c9d1d9" style="animation-delay:5.52s" xml:space="preserve"></text>
+<text x="12" y="870" fill="#7ee787" style="animation-delay:5.64s" xml:space="preserve">RESULT: the good repo passed and each fault failed for its own reason</text>
+</svg>

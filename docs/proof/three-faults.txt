@@ -1,0 +1,42 @@
+Start: one loose file
+    SKILL.md
+
+Packaged as a repo
+    .claude-plugin/marketplace.json
+    README.md
+    plugins/hello-notes/.claude-plugin/plugin.json
+    plugins/hello-notes/skills/hello-notes/SKILL.md
+
+$ check_repo.py good-repo
+  PASS  claude plugin marketplace add example-owner/hello-notes
+  PASS  claude plugin install hello-notes@example-hello-notes
+  PASS  git clone --depth 1 https://github.com/example-owner/hello-notes.git /tmp/hello-notes
+  PASS  mkdir -p ~/.claude/skills && cp -R /tmp/hello-notes/plugins/hello-notes/skills/hello-notes ~/.claude/skills/hello-notes
+  exit code 0
+
+Fault 1: the README uses a command that does not exist
+  FAIL  claude skill install example-owner/hello-notes
+        Claude Code has no such command; use `claude plugin marketplace add owner/repo`, then `claude plugin install name@marketplace`
+  PASS  git clone --depth 1 https://github.com/example-owner/hello-notes.git /tmp/hello-notes
+  PASS  mkdir -p ~/.claude/skills && cp -R /tmp/hello-notes/plugins/hello-notes/skills/hello-notes ~/.claude/skills/hello-notes
+  exit code 1
+
+Fault 2: marketplace.json is at the repo root
+  FAIL  claude plugin marketplace add example-owner/hello-notes
+        exit 1: Adding marketplace…✘ Failed to add marketplace: Marketplace file not found at <tmp>/...
+  COULD-NOT-RUN  claude plugin install hello-notes@example-hello-notes
+  PASS  git clone --depth 1 https://github.com/example-owner/hello-notes.git /tmp/hello-notes
+  PASS  mkdir -p ~/.claude/skills && cp -R /tmp/hello-notes/plugins/hello-notes/skills/hello-notes ~/.claude/skills/hello-notes
+  exit code 1
+
+Fault 3: "source" is "./" while the skill is under plugins/
+  PASS  claude plugin marketplace add example-owner/hello-notes
+  FAIL  claude plugin install hello-notes@example-hello-notes
+        installed, but Claude finds no skill, command or agent in it
+  PASS  git clone --depth 1 https://github.com/example-owner/hello-notes.git /tmp/hello-notes
+  PASS  mkdir -p ~/.claude/skills && cp -R /tmp/hello-notes/plugins/hello-notes/skills/hello-notes ~/.claude/skills/hello-notes
+  exit code 1
+
+`claude plugin validate` on the fault 3 repo: exit 0
+
+RESULT: the good repo passed and each fault failed for its own reason
