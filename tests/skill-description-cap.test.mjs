@@ -27,9 +27,10 @@
 import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
-import { resolve, dirname, relative } from "node:path";
+import { resolve, dirname, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -193,7 +194,7 @@ describe("Description Cap Gate wiring", () => {
     //             stays a deliberate act; this only guarantees that what is here is what
     //             was vendored, and forces the pin to be updated when it changes.
     const UPSTREAM_SHA256 =
-      "f72dcfabcca18c6936153c6d5c117f0f982ae649ea468b11a52d2b57e99d079c";
+      "02f38b1355b613fcb965b1cec9ec14981107a8f89b256772012ee8294668c310";
     const OPEN =
       "--8<-- vendoring note (local addition; stripped before the parity hash) --8<--\n";
     const CLOSE = "--8<-- end vendoring note --8<--\n\n";
@@ -211,7 +212,7 @@ describe("Description Cap Gate wiring", () => {
       digest,
       UPSTREAM_SHA256,
       "the vendored gate no longer matches its pinned upstream revision " +
-        "(context-police@c413fd4, version 2.3.0). Do not patch it here: fix it upstream, " +
+        "(context-police version 2.6.1). Do not patch it here: fix it upstream, " +
         "re-vendor, and update UPSTREAM_SHA256 plus the commit reference in the vendoring note."
     );
   });
@@ -301,5 +302,20 @@ describe("Description Cap Gate wiring", () => {
       /python3/,
       "python3 is required by the Description Cap Gate and must be declared"
     );
+  });
+});
+
+describe("a description written below its key", () => {
+  it("is read by the gate, not passed as empty", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cap-below-"));
+    try {
+      writeFileSync(join(dir, "SKILL.md"),
+        `---\nname: below\ndescription:\n  "Use when asked to solve this.\n  ${"x".repeat(1600)}"\n---\n`);
+      const res = spawnSync("python3", [GATE, dir, "--json"], { encoding: "utf-8" });
+      assert.equal(res.status, 1, res.stdout || res.stderr);
+      assert.ok(JSON.parse(res.stdout).skills[0].desc_chars > 1536);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
